@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { MapContainer, TileLayer, CircleMarker, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Polyline, Popup, Tooltip, Marker, useMap } from "react-leaflet";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   clinics,
@@ -14,6 +15,33 @@ import {
   type Clinic,
 } from "../data/mapData";
 import { Users, MapPin, Clock, AlertTriangle, ChevronRight, X, Info } from "lucide-react";
+
+function clinicLabelIcon(clinic: { name: string; town: string; hasColposcopy: boolean }) {
+  const services = ["Ginekologia", "Cytologia", clinic.hasColposcopy ? "Kolposkopia" : ""].filter(Boolean).join(" · ");
+  return L.divIcon({
+    className: "",
+    html: `
+      <div class="clinic-label-pin">
+        <div class="clinic-label-box">
+          <div class="clinic-label-name">${clinic.name}</div>
+          <div class="clinic-label-town">${clinic.town}</div>
+          <div class="clinic-label-services">${services}</div>
+        </div>
+        <div class="clinic-label-stem"></div>
+      </div>`,
+    iconAnchor: [80, 72],
+    iconSize: [160, 72],
+  });
+}
+
+function distanceLabelIcon(km: number, color: string) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="distance-badge" style="background:${color};border-color:${color}">${km} km</div>`,
+    iconAnchor: [20, 10],
+    iconSize: [40, 20],
+  });
+}
 
 const TRANSPORT_LABELS: Record<string, string> = {
   car: "Samochód",
@@ -308,6 +336,34 @@ export default function MapPage() {
                   dashArray: s.transportMode === "bus" ? "6,4" : undefined,
                 }}
                 eventHandlers={{ click: () => setSelectedSettlement(s) }}
+              />
+            );
+          })}
+
+          {/* Clinic name labels */}
+          {filteredClinics.filter((c) => activeClinicIds.has(c.id)).map((clinic) => (
+            <Marker
+              key={`label-${clinic.id}`}
+              position={[clinic.lat, clinic.lng]}
+              icon={clinicLabelIcon(clinic)}
+              zIndexOffset={200}
+              eventHandlers={{ click: () => setSelectedClinic(clinic === selectedClinic ? null : clinic) }}
+            />
+          ))}
+
+          {/* Distance badges at line midpoints */}
+          {filteredSettlements.map((s) => {
+            const clinic = clinics.find((c) => c.id === s.clinicId)!;
+            const midLat = (s.lat + clinic.lat) / 2;
+            const midLng = (s.lng + clinic.lng) / 2;
+            const color = getDistanceColor(s.distanceKm);
+            return (
+              <Marker
+                key={`dist-${s.id}`}
+                position={[midLat, midLng]}
+                icon={distanceLabelIcon(s.distanceKm, color)}
+                zIndexOffset={100}
+                eventHandlers={{ click: () => setSelectedSettlement(s === selectedSettlement ? null : s) }}
               />
             );
           })}
