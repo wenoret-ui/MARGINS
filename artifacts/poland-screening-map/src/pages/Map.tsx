@@ -9,6 +9,7 @@ import {
   totalWorkers,
   avgDistance,
   highBarrierWorkers,
+  ALL_VOIVODESHIPS,
   type WorkerSettlement,
   type Clinic,
 } from "../data/mapData";
@@ -76,7 +77,7 @@ export default function MapPage() {
   const [filterVoivodeship, setFilterVoivodeship] = useState<string>("all");
   const [showInfo, setShowInfo] = useState(false);
 
-  const voivodeships = Array.from(new Set(clinics.map((c) => c.voivodeship)));
+  const voivodeships = ALL_VOIVODESHIPS;
 
   const filteredSettlements = settlements.filter((s) => {
     const clinic = clinics.find((c) => c.id === s.clinicId)!;

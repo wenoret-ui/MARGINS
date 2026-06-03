@@ -393,6 +393,25 @@ export function getBarrierColor(barrier: "low" | "medium" | "high"): string {
   return "#ef4444";
 }
 
+export const ALL_VOIVODESHIPS = [
+  "Dolnośląskie",
+  "Kujawsko-Pomorskie",
+  "Lubelskie",
+  "Lubuskie",
+  "Łódzkie",
+  "Małopolskie",
+  "Mazowieckie",
+  "Opolskie",
+  "Podkarpackie",
+  "Podlaskie",
+  "Pomorskie",
+  "Śląskie",
+  "Świętokrzyskie",
+  "Warmińsko-Mazurskie",
+  "Wielkopolskie",
+  "Zachodniopomorskie",
+];
+
 export const totalWorkers = settlements.reduce((s, w) => s + w.workerCount, 0);
 export const avgDistance = Math.round(
   settlements.reduce((s, w) => s + w.distanceKm * w.workerCount, 0) / totalWorkers
