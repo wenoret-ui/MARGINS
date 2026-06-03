@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Poland Cervical Cancer Screening — Commute Map"
+version = "1.0.0"
+id = "artifacts/poland-screening-map"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18668
+
+[services.development]
+run = "pnpm --filter @workspace/poland-screening-map run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/poland-screening-map", "run", "build" ]
+publicDir = "artifacts/poland-screening-map/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18668"
+BASE_PATH = "/"
